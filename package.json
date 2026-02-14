@@ -1,6 +1,6 @@
 {
   "name": "pop-img",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Simple CLI to generate images with OpenAI",
   "license": "MIT",
   "type": "module",

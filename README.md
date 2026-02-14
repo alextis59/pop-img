@@ -33,9 +33,15 @@ Run in background and return immediately:
 pop-img -q -o ./assets/hero.png "Cyberpunk city skyline at night"
 ```
 
+Batch from JSON:
+
+```bash
+pop-img batch ./input.json
+```
+
 ## Options
 
-- `-o, --output <path>` (required) Output file path: .png, .jpg/.jpeg, .webp
+- `-o, --output <path>` Output file path: .png, .jpg/.jpeg, .webp (required for single-image mode)
 - `-m, --model <name>` Image model (default: gpt-image-1 or `$OPENAI_IMAGE_MODEL`)
 - `-s, --size <size>` 256x256 | 512x512 | 1024x1024 (default: 1024x1024)
 - `-Q, --quality <quality>` low | medium | high | auto (default: auto)
@@ -45,9 +51,58 @@ pop-img -q -o ./assets/hero.png "Cyberpunk city skyline at night"
 - `--dry-run` print resolved settings, do not call the API
 - `-v, --version` output the version
 
+## Batch Command
+
+Usage:
+
+```bash
+pop-img batch [--quiet] [--overwrite] <input.json>
+```
+
+Batch options:
+
+- `-q, --quiet` run the batch in background and return immediately
+- `--overwrite` regenerate image even if the output path already exists
+
+Default behavior:
+
+- if an output file already exists, that batch item is skipped
+
+Batch file format:
+
+```json
+[
+  {
+    "path": "./images/hero.png",
+    "prompt": "Cinematic mountain sunrise, editorial style",
+    "options": {
+      "model": "gpt-image-1",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "opaque"
+    },
+    "metadata": {
+      "campaign": "spring-launch"
+    }
+  },
+  {
+    "path": "./images/thumb.webp",
+    "promp": "Small product thumbnail on plain background"
+  }
+]
+```
+
+Validation rules:
+
+- root JSON value must be an array
+- each item must be an object containing `path` and `prompt` (legacy `promp` is also accepted)
+- additional fields in each item are allowed and ignored
+- `options`, when present, must be an object and may include `model`, `size`, `quality`, and `background`
+
 ## Notes
 
 - This tool writes the returned base64 image or downloads a returned URL to the output file.
+- Run `pop-img --help` and `pop-img batch --help` for full CLI help.
 
 ## How to run locally (dev)
 
