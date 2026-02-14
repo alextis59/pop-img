@@ -27,12 +27,19 @@ Overwrite existing file:
 pop-img -o ./assets/hero.png --overwrite "Cyberpunk city skyline at night"
 ```
 
+Run in background and return immediately:
+
+```bash
+pop-img -q -o ./assets/hero.png "Cyberpunk city skyline at night"
+```
+
 ## Options
 
 - `-o, --output <path>` (required) Output file path: .png, .jpg/.jpeg, .webp
 - `-m, --model <name>` Image model (default: gpt-image-1 or `$OPENAI_IMAGE_MODEL`)
 - `-s, --size <size>` 256x256 | 512x512 | 1024x1024 (default: 1024x1024)
-- `-q, --quality <quality>` low | medium | high | auto (default: auto)
+- `-Q, --quality <quality>` low | medium | high | auto (default: auto)
+- `-q, --quiet` start generation in background and return immediately
 - `--background <bg>` opaque | transparent (default: opaque)
 - `--overwrite` overwrite output file if it exists
 - `--dry-run` print resolved settings, do not call the API

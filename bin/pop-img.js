@@ -4,6 +4,8 @@ import { createRequire } from "module";
 import OpenAI from "openai";
 import fs from "fs";
 import path from "path";
+import { spawn } from "child_process";
+import { fileURLToPath } from "url";
 
 const require = createRequire(import.meta.url);
 const pkg = require("../package.json");
@@ -24,6 +26,10 @@ function inferFormatFromPath(outPath) {
 function ensureDirForFile(filePath) {
   const dir = path.dirname(filePath);
   fs.mkdirSync(dir, { recursive: true });
+}
+
+function stripQuietArgs(argv) {
+  return argv.filter((arg) => arg !== "-q" && arg !== "--quiet");
 }
 
 async function downloadToFile(url, outPath) {
@@ -57,9 +63,14 @@ async function main() {
       "1024x1024"
     )
     .option(
-      "-q, --quality <quality>",
+      "-Q, --quality <quality>",
       "Quality: low | medium | high | auto",
       "auto"
+    )
+    .option(
+      "-q, --quiet",
+      "Run generation in background and return immediately",
+      false
     )
     .option(
       "--background <bg>",
@@ -75,6 +86,9 @@ async function main() {
   const outPath = path.resolve(process.cwd(), opts.output);
 
   if (!prompt) fail("missing prompt");
+  if (opts.quiet && opts.dryRun) {
+    fail("cannot use --quiet with --dry-run");
+  }
   if (!process.env.OPENAI_API_KEY) {
     fail("OPENAI_API_KEY is not set in environment");
   }
@@ -105,6 +119,20 @@ async function main() {
 
   if (fs.existsSync(outPath) && !opts.overwrite) {
     fail(`output file already exists: ${outPath} (use --overwrite)`);
+  }
+
+  if (opts.quiet) {
+    const scriptPath = fileURLToPath(import.meta.url);
+    const childArgs = [scriptPath, ...stripQuietArgs(process.argv.slice(2))];
+    const child = spawn(process.execPath, childArgs, {
+      cwd: process.cwd(),
+      env: process.env,
+      detached: true,
+      stdio: "ignore"
+    });
+    child.unref();
+    process.stdout.write(`generation started in background: ${outPath}\n`);
+    return;
   }
 
   ensureDirForFile(outPath);
